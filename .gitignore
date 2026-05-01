@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.env*
+
+# Données privées — visibles uniquement en local
+avis.json
+stats.json
