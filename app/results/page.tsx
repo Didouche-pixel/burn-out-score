@@ -100,9 +100,20 @@ function AdviceItem({ text, index }: { text: string; index: number }) {
 
 export default function ResultsPage() {
   const router = useRouter()
-  const [score, setScore] = useState<number | null>(null)
-  const [levelInfo, setLevelInfo] = useState<LevelInfo | null>(null)
-  const [percentage, setPercentage] = useState(0)
+  const [score, setScore] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null
+    return getLastScore()
+  })
+  const [levelInfo, setLevelInfo] = useState<LevelInfo | null>(() => {
+    if (typeof window === 'undefined') return null
+    const s = getLastScore()
+    return s !== null ? getLevel(s) : null
+  })
+  const [percentage, setPercentage] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0
+    const s = getLastScore()
+    return s !== null ? scoreToPercentage(s) : 0
+  })
 
   // Avis anonyme
   const [showAvis, setShowAvis] = useState(false)
@@ -118,7 +129,7 @@ export default function ResultsPage() {
     setScore(saved)
     setLevelInfo(getLevel(saved))
     setPercentage(scoreToPercentage(saved))
-  }, [router])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmitAvis = async () => {
     if (!avisText.trim() || !levelInfo || score === null) return
@@ -137,7 +148,7 @@ export default function ResultsPage() {
     }
   }
 
-  if (!score || !levelInfo) {
+  if (score === null || !levelInfo) {
     return (
       <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center">
         <div className="w-8 h-8 rounded-full border-2 border-orange-500 border-t-transparent animate-spin" />
